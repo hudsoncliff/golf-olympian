@@ -58,4 +58,24 @@ enum AppSettings {
             }
         }
     }
+
+    static var activeSession: GameSession? {
+        get {
+            guard let data = defaults.data(forKey: "activeSession") else { return nil }
+            guard let session = try? JSONDecoder().decode(GameSession.self, from: data),
+                  session.canResume else {
+                defaults.removeObject(forKey: "activeSession")
+                return nil
+            }
+            return session
+        }
+        set {
+            guard let session = newValue else {
+                defaults.removeObject(forKey: "activeSession")
+                return
+            }
+            guard let data = try? JSONEncoder().encode(session) else { return }
+            defaults.set(data, forKey: "activeSession")
+        }
+    }
 }

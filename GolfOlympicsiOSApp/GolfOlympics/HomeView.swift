@@ -4,6 +4,7 @@ struct HomeView: View {
     var onStartRound: () -> Void
     var onSettings:   () -> Void
     var onJoin:       (String) -> Void
+    var onContinue:   (() -> Void)? = nil
 
     @State private var joinCode = ""
     private var userName: String { AppSettings.userName }
@@ -23,12 +24,24 @@ struct HomeView: View {
 
                 // メインアクション
                 VStack(spacing: 12) {
-                    Button {
-                        onStartRound()
-                    } label: {
-                        Label("ラウンド開始", systemImage: "flag.fill")
+                    if let onContinue {
+                        Button {
+                            onContinue()
+                        } label: {
+                            Label("前回のゲームを再開", systemImage: "arrow.clockwise")
+                        }
+                        .buttonStyle(PrimaryButtonStyle())
+
+                        Button(action: onStartRound) {
+                            Label("新しいゲームを始める", systemImage: "flag.fill")
+                        }
+                        .buttonStyle(SecondaryButtonStyle())
+                    } else {
+                        Button(action: onStartRound) {
+                            Label("ラウンド開始", systemImage: "flag.fill")
+                        }
+                        .buttonStyle(PrimaryButtonStyle())
                     }
-                    .buttonStyle(PrimaryButtonStyle())
 
                     Button {
                         onSettings()
