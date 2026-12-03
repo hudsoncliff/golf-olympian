@@ -2,11 +2,42 @@ import Foundation
 import Observation
 
 @Observable
-class GameSession {
+class GameSession: Codable {
     var players:     [Player]     = []
     var holeResults: [HoleResult] = []
     var currentHole: Int          = 1
     var pointConfig: PointConfig  = PointConfig()
+
+    // 保存データの破損などでホール入力画面が範囲外を参照しないようにする。
+    var canResume: Bool {
+        (2...4).contains(players.count)
+            && Set(players.map(\.id)).count == players.count
+            && (1...18).contains(currentHole)
+            && holeResults.count == 18
+            && holeResults.enumerated().allSatisfy { $0.element.holeNumber == $0.offset + 1 }
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case players, holeResults, currentHole, pointConfig
+    }
+
+    init() {}
+
+    required init(from decoder: Decoder) throws {
+        let c       = try decoder.container(keyedBy: CodingKeys.self)
+        players     = try c.decode([Player].self,     forKey: .players)
+        holeResults = try c.decode([HoleResult].self, forKey: .holeResults)
+        currentHole = try c.decode(Int.self,          forKey: .currentHole)
+        pointConfig = try c.decode(PointConfig.self,  forKey: .pointConfig)
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(players,     forKey: .players)
+        try c.encode(holeResults, forKey: .holeResults)
+        try c.encode(currentHole, forKey: .currentHole)
+        try c.encode(pointConfig, forKey: .pointConfig)
+    }
 
     func setup(players: [Player], config: PointConfig = AppSettings.pointConfig) {
         self.players     = players
