@@ -15,7 +15,15 @@ struct HoleInputView: View {
     var onDraftChanged: ((HoleResult) -> Void)?
     var onQuit: (() -> Void)?
 
-    @State private var draft: HoleResult
+    // 入力のたびにセッションへ反映し、「次のホールへ」を押す前でも保存する。
+    private var draft: HoleResult {
+        get { session.holeResults[session.currentHole - 1] }
+        nonmutating set {
+            session.holeResults[session.currentHole - 1] = newValue
+            onDraftChanged?(newValue)
+        }
+    }
+
     @State private var showQuitAlert = false
     @State private var showHolePopup = false
     @State private var popupHoleNum  = 0
@@ -27,8 +35,6 @@ struct HoleInputView: View {
         self.onHoleSaved = onHoleSaved
         self.onDraftChanged = onDraftChanged
         self.onQuit = onQuit
-        let idx = max(0, min(session.currentHole - 1, 17))
-        self._draft = State(initialValue: session.holeResults[idx])
     }
 
     private var isLastHole: Bool { session.currentHole == 18 }
@@ -131,7 +137,7 @@ struct HoleInputView: View {
                                 .foregroundStyle(Color.white.opacity(0.55))
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.7)
-                            Text("\(prevTotal(for: player.id) + draft.points(for: player.id))pt")
+                            Text("\(prevTotal(for: player.id) + draft.points(for: player.id, config: session.pointConfig))pt")
                                 .font(.system(size: 13, weight: .bold))
                                 .foregroundStyle(Color.appGold)
                         }
@@ -161,10 +167,6 @@ struct HoleInputView: View {
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 40)
-        }
-        // draft 変更をリアルタイムで Firebase に反映
-        .onChange(of: draft) { _, newDraft in
-            onDraftChanged?(newDraft)
         }
         // B: ホール番号中央ポップアップ
         .overlay {
@@ -201,15 +203,13 @@ struct HoleInputView: View {
             Button("中止する", role: .destructive) { onQuit?() }
             Button("キャンセル", role: .cancel) {}
         } message: {
-            Text("スコアは保存されません。")
+            Text("保存中のスコアを削除します。このゲームは再開できなくなります。")
         }
     }
 
     private func saveAndMove(_ delta: Int) {
         let from = session.currentHole
-        session.holeResults[session.currentHole - 1] = draft
         session.currentHole += delta
-        draft = session.holeResults[session.currentHole - 1]
         onHoleSaved?()
         triggerHoleTransition(from: from, to: session.currentHole)
     }
@@ -223,7 +223,6 @@ struct HoleInputView: View {
     }
 
     private func saveAndFinish() {
-        session.holeResults[session.currentHole - 1] = draft
         onFinish()
     }
 }
