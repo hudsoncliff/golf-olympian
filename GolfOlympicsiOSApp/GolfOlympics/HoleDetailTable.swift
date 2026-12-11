@@ -88,6 +88,7 @@ struct HoleDetailTable: View {
 
         if hole.neapin == playerID { icons += "📍" }
         if hole.birdie.contains(playerID) { icons += "🐦" }
+        if hole.sunaichi.contains(playerID) { icons += "🏖️" }
 
         return (icons, color)
     }
