@@ -7,12 +7,14 @@ struct PlayerHoleRow: View {
     let isSaoichi: Bool
     let isNeapin: Bool
     let isBirdie: Bool
+    let isSunaichi: Bool
     let currentMedal: Medal?
 
     var onToggleDiamond: () -> Void
     var onToggleSaoichi: () -> Void
     var onToggleNeapin:  () -> Void
     var onToggleBirdie:  () -> Void
+    var onToggleSunaichi: () -> Void
     var onSelectMedal:   (Medal) -> Void
 
     var body: some View {
@@ -55,6 +57,8 @@ struct PlayerHoleRow: View {
                 HStack(spacing: 6) {
                     Button("🐦 バーディ") { onToggleBirdie() }
                         .buttonStyle(SpecialToggleStyle(isSelected: isBirdie, color: .appBirdie))
+                    Button("🏖️ 砂イチ") { onToggleSunaichi() }
+                        .buttonStyle(SpecialToggleStyle(isSelected: isSunaichi, color: .appSunaichi))
                     Spacer()
                 }
             }

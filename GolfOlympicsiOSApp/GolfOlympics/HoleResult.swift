@@ -7,6 +7,7 @@ struct HoleResult: Codable, Equatable {
     var saoichi:  Set<UUID>
     var neapin:   UUID?
     var birdie:   Set<UUID>
+    var sunaichi: Set<UUID>
 
     init(holeNumber: Int) {
         self.holeNumber = holeNumber
@@ -15,6 +16,25 @@ struct HoleResult: Codable, Equatable {
         self.saoichi  = []
         self.neapin   = nil
         self.birdie   = []
+        self.sunaichi = []
+    }
+
+    // MARK: - Codable
+    // 砂イチ追加前に保存された進行中ゲームも復元できるよう、sunaichi は欠けていても空として読む
+
+    enum CodingKeys: String, CodingKey {
+        case holeNumber, medals, diamonds, saoichi, neapin, birdie, sunaichi
+    }
+
+    init(from decoder: Decoder) throws {
+        let c      = try decoder.container(keyedBy: CodingKeys.self)
+        holeNumber = try c.decode(Int.self,           forKey: .holeNumber)
+        medals     = try c.decode([UUID: Medal].self, forKey: .medals)
+        diamonds   = try c.decode(Set<UUID>.self,     forKey: .diamonds)
+        saoichi    = try c.decode(Set<UUID>.self,     forKey: .saoichi)
+        neapin     = try c.decodeIfPresent(UUID.self, forKey: .neapin)
+        birdie     = try c.decode(Set<UUID>.self,     forKey: .birdie)
+        sunaichi   = try c.decodeIfPresent(Set<UUID>.self, forKey: .sunaichi) ?? []
     }
 
     // MARK: - Score
@@ -29,6 +49,7 @@ struct HoleResult: Codable, Equatable {
         }
         if neapin == playerID { pts += config.neapin }
         if birdie.contains(playerID) { pts += config.birdie }
+        if sunaichi.contains(playerID) { pts += config.sunaichi }
         return pts
     }
 
@@ -75,5 +96,10 @@ struct HoleResult: Codable, Equatable {
     mutating func toggleBirdie(for playerID: UUID) {
         if birdie.contains(playerID) { birdie.remove(playerID) }
         else { birdie.insert(playerID) }
+    }
+
+    mutating func toggleSunaichi(for playerID: UUID) {
+        if sunaichi.contains(playerID) { sunaichi.remove(playerID) }
+        else { sunaichi.insert(playerID) }
     }
 }
