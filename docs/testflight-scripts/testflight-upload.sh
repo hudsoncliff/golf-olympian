@@ -51,7 +51,7 @@ if [[ "${REF}" == "main" ]]; then
 else
   git -C "$repo" fetch --quiet --tags origin >>"$log" 2>&1 || fail "タグの取得"
   commit="$(git -C "$repo" rev-parse "refs/tags/${REF}^{commit}" 2>>"$log")" || fail "タグが見つかりません"
-  # main にマージ済み（小野さんが確認したコード）の commit だけをビルドする
+  # main にマージ済み（リポジトリの持ち主が確認したコード）の commit だけをビルドする
   git -C "$repo" merge-base --is-ancestor "$commit" origin/main || fail "このタグの commit は main に入っていません"
 fi
 git -C "$repo" checkout --quiet --detach "$commit" >>"$log" 2>&1 || fail "checkout"
